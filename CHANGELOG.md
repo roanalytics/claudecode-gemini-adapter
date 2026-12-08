@@ -10,6 +10,7 @@
 - Pasting or reading a few images no longer ends the session with "Request too large (max 32MB)". The bridge rejected any request above 2 MB, although images are replaced by a placeholder before reaching Gemini; it now accepts up to 32 MB, the limit that message states.
 
 ### Changed
+- The quick start installs the adapter with one command (`npm install -g github:roanalytics/claudecode-gemini-adapter`), names the official installers of Claude Code and the Antigravity CLI, and describes Claude Code's first-run screens.
 - The notice in both READMEs states Google's position plainly: using the signed-in Antigravity CLI behind a third-party coding agent is not allowed on consumer plans and can lead to account suspension or termination.
 
 ## 0.2.0 — 2026-11-26

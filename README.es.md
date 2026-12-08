@@ -31,14 +31,24 @@ Gemini propone una llamada a herramienta, **Claude Code la ejecuta** y devuelve 
 ## Instalación
 
 ```sh
-git clone https://github.com/roanalytics/claudecode-gemini-adapter.git
-cd claudecode-gemini-adapter
-npm link                 # crea el comando `claude-gemini`
-claude-gemini --check    # verifica todo y explica qué falta
-claude-gemini            # úsalo
+# 1. Instala los dos programas que conecta el adaptador (omite los que ya tengas)
+curl -fsSL https://claude.ai/install.sh | bash                 # Claude Code
+curl -fsSL https://antigravity.google/cli/install.sh | bash    # Antigravity CLI (agy)
+
+# 2. Inicia sesión en Antigravity con tu cuenta de Google (abre el navegador) y ciérralo
+agy
+
+# 3. Instala el adaptador: crea el comando `claude-gemini`
+npm install -g github:roanalytics/claudecode-gemini-adapter
+
+# 4. Verifica todo y úsalo
+claude-gemini --check
+claude-gemini
 ```
 
-Sin `npm link`: `ln -sfn "$PWD/bin/claude-gemini.mjs" ~/.local/bin/claude-gemini`.
+En su primer arranque, Claude Code pide un tema, muestra sus notas de seguridad y pregunta si confías en la carpeta: elige **Yes, I trust this folder** (la opción por defecto es **No, exit**). No pide iniciar sesión en Anthropic.
+
+¿Prefieres una copia que puedas editar? Clona el repositorio y ejecuta `npm link` dentro; la [guía paso a paso](docs/getting-started.md) lo explica.
 
 ## Uso diario
 

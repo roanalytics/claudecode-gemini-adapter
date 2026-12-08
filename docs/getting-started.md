@@ -13,9 +13,10 @@ Linux and Windows are not supported: isolation relies on macOS `sandbox-exec`.
 
 ## 2. Install Claude Code
 
-Follow the [official instructions](https://docs.anthropic.com/en/docs/claude-code/overview) (for example `npm install -g @anthropic-ai/claude-code`), then confirm:
+Use the official installer ([other ways to install](https://docs.anthropic.com/en/docs/claude-code/overview)), open a new terminal window, then confirm:
 
 ```sh
+curl -fsSL https://claude.ai/install.sh | bash
 claude --version
 ```
 
@@ -23,11 +24,14 @@ You do **not** need to sign in to an Anthropic account to run Claude Code throug
 
 ## 3. Install the Antigravity CLI and sign in
 
-Install the CLI from [Google's guide](https://antigravity.google/docs/getting-started/#download-and-install), then start it once and complete the sign-in:
+Install the CLI with Google's installer ([guide](https://antigravity.google/docs/getting-started/#download-and-install)), then start it once and sign in with your Google account; it opens your browser:
 
 ```sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 agy
 ```
+
+Read the notice at the top of the [README](../README.md) first: Google does not allow this use on consumer plans.
 
 Confirm that your account can list models:
 
@@ -40,12 +44,18 @@ You should see ids such as `gemini-4-neon-low`. The adapter reuses this login th
 ## 4. Install the adapter
 
 ```sh
+npm install -g github:roanalytics/claudecode-gemini-adapter
+```
+
+This creates a global `claude-gemini` command. To work from a checkout you can edit instead:
+
+```sh
 git clone https://github.com/roanalytics/claudecode-gemini-adapter.git
 cd claudecode-gemini-adapter
 npm link
 ```
 
-`npm link` creates a global `claude-gemini` command that points at this checkout, so keep the folder in place. Without npm's global bin directory on your `PATH`, use a symlink instead:
+`npm link` points the command at this checkout, so keep the folder in place. Without npm's global bin directory on your `PATH`, use a symlink from the checkout instead:
 
 ```sh
 mkdir -p ~/.local/bin
@@ -100,6 +110,8 @@ export CLAUDE_GEMINI_AGY_BIN="/full/path/to/agy"
 claude-gemini
 ```
 
+The first time, Claude Code asks for a theme, shows its security notes and asks whether you trust the folder. Pick **Yes, I trust this folder**; the default is **No, exit**. It does not ask you to sign in to Anthropic.
+
 Ask something that needs a tool, for example "Read README.md and summarize it in two lines". You should see Claude Code ask for or use its `Read` tool as usual, with Gemini writing the answer. A warning such as `[claude-code:unrecognized_model]` is expected and harmless: Claude Code does not know Gemini model ids.
 
 For a one-shot check without the interactive UI:
@@ -111,8 +123,7 @@ claude-gemini -p "Reply with OK" --output-format json
 ## Updating
 
 ```sh
-cd claudecode-gemini-adapter
-git pull
+npm install -g github:roanalytics/claudecode-gemini-adapter   # or, in a checkout: git pull
 claude-gemini --check
 ```
 
@@ -121,11 +132,11 @@ A session that was already running keeps the old code. Exit it and start `claude
 ## Uninstalling
 
 ```sh
-npm unlink -g claudecode-gemini-adapter      # or: rm ~/.local/bin/claude-gemini
+npm uninstall -g claudecode-gemini-adapter   # or: rm ~/.local/bin/claude-gemini
 rm -rf ~/Library/Logs/claudecode-gemini-adapter
 ```
 
-Then delete the cloned folder. The adapter writes nothing else outside temporary directories, which it removes on exit.
+If you cloned the repository, delete that folder too. The adapter writes nothing else outside temporary directories, which it removes on exit.
 
 ## Next steps
 

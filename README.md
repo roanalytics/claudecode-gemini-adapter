@@ -45,22 +45,24 @@ flowchart LR
 ## Quick start
 
 ```sh
-# 1. Install Claude Code and the Antigravity CLI (see the links above), then sign in once:
+# 1. Install the two programs the adapter connects (skip any you already have)
+curl -fsSL https://claude.ai/install.sh | bash                 # Claude Code
+curl -fsSL https://antigravity.google/cli/install.sh | bash    # Antigravity CLI (agy)
+
+# 2. Sign in to Antigravity with your Google account (it opens your browser), then close it
 agy
 
-# 2. Install this adapter
-git clone https://github.com/roanalytics/claudecode-gemini-adapter.git
-cd claudecode-gemini-adapter
-npm link            # creates the `claude-gemini` command
+# 3. Install this adapter: creates the `claude-gemini` command
+npm install -g github:roanalytics/claudecode-gemini-adapter
 
-# 3. Check everything
+# 4. Check everything, then use it
 claude-gemini --check
-
-# 4. Use it
 claude-gemini
 ```
 
-`claude-gemini --check` prints one line per requirement (`✓` ok, `!` note, `✗` problem) and says exactly what to fix. No `npm link`? Symlink instead: `ln -sfn "$PWD/bin/claude-gemini.mjs" ~/.local/bin/claude-gemini`. Full walkthrough: [getting started](docs/getting-started.md).
+`claude-gemini --check` prints one line per requirement (`✓` ok, `!` note, `✗` problem) and says exactly what to fix. On its first run Claude Code asks for a theme, shows its security notes and asks whether you trust the folder: pick **Yes, I trust this folder** (the default is **No, exit**). It does not ask you to sign in to Anthropic.
+
+Prefer a checkout you can edit? Clone the repository and run `npm link` inside it. Full walkthrough: [getting started](docs/getting-started.md).
 
 ## Everyday use
 
