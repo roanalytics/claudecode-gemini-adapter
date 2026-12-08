@@ -349,6 +349,18 @@ test('options that change meaning are still rejected once', async (t) => {
   }
 });
 
+test('every effort level Claude Code offers is accepted, and an unknown one is rejected with a hint', async (t) => {
+  const { post } = await withBridge(t, async () => answer());
+  for (const effort of ['low', 'medium', 'high', 'xhigh', 'max']) {
+    const response = await post(request({ output_config: { effort } }));
+    assert.equal(response.status, 200, effort);
+  }
+  const response = await post(request({ output_config: { effort: 'synthetic-level' } }));
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get('x-should-retry'), 'false');
+  assert.match((await response.json()).error.message, /^OUTPUT_CONFIG_UNSUPPORTED: .*\/effort/);
+});
+
 test('unfamiliar JSON Schema keywords never block a tool, while real violations are still caught', async (t) => {
   const schema = { type: 'object', required: ['name'], minProperties: 1, maxProperties: 3, nullable: true, 'x-vendor': { a: 1 },
     properties: { name: { type: 'string', not: { enum: ['forbidden'] }, readOnly: false, contentEncoding: 'x' }, mode: { type: 'any' } },
