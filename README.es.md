@@ -24,7 +24,7 @@ Gemini propone una llamada a herramienta, **Claude Code la ejecuta** y devuelve 
 ## Requisitos
 
 - macOS (usa `/usr/bin/sandbox-exec`).
-- Node.js 22 o superior (`node --version`). Si no lo tienes: `brew install node`, o el instalador para macOS de [nodejs.org](https://nodejs.org).
+- Node.js 22 o superior (`node --version`). Si no lo tienes, usa el instalador para macOS de [nodejs.org](https://nodejs.org), o `brew install node` si ya tienes Homebrew.
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) (probado con 2.1.339; no necesitas cuenta de Anthropic para usarlo con este adaptador).
 - [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) (probado con 1.5.26), con sesión iniciada con tu cuenta de Google.
 
@@ -106,6 +106,6 @@ Todas las opciones: [configuration.md](docs/configuration.md). Batería completa
 | `AGY_TIMEOUT` | Usa `sonnet` o `haiku`, o sube `--gemini-timeout` |
 | `CONTEXT_TOO_LARGE` | Ejecuta `/clear` o abre una sesión nueva |
 | Errores en una sesión abierta antes de actualizar | Sal y vuelve a abrir `claude-gemini`: cada sesión conserva el código con el que arrancó |
-| Quieres ver qué pasó | `npm run log` (una línea JSON por petición, sin texto de tus prompts) |
+| Quieres ver qué pasó | `tail -f ~/Library/Logs/claudecode-gemini-adapter/bridge.jsonl` (una línea JSON por petición, sin texto de tus prompts) |
 
 Más en [troubleshooting.md](docs/troubleshooting.md) (en inglés). Licencia MIT.

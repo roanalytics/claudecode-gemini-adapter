@@ -11,7 +11,7 @@ sw_vers -productName      # macOS
 node --version            # v22 or newer
 ```
 
-If Node.js is missing or older, install it with `brew install node`, or with the macOS installer from [nodejs.org](https://nodejs.org). Git and Xcode's command line tools are not needed.
+If Node.js is missing or older, install it with the macOS installer from [nodejs.org](https://nodejs.org), or with `brew install node` if you already have Homebrew (Homebrew itself needs Xcode's command line tools). The adapter needs neither git nor those tools.
 
 Linux and Windows are not supported: isolation relies on macOS `sandbox-exec`.
 

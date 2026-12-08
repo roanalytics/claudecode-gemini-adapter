@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { createAgyInvoker, parseDenyRead, workspaceContainsHome, writeBridgeAgent } from '../src/agy-process.mjs';
 
@@ -102,6 +105,11 @@ test('a working folder that is the home folder or contains it is refused before 
       execFile: () => { spawned = true; }, spawn: () => { spawned = true; } }), { message: 'WORKSPACE_CONTAINS_HOME' }, workspace);
     assert.equal(spawned, false);
   }
+  // A folder typed with other letter case still contains HOME on a case-insensitive volume.
+  const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'agy-case-')));
+  mkdirSync(path.join(base, 'home'));
+  if (existsSync(base.toUpperCase())) assert.equal(workspaceContainsHome(base.toUpperCase(), path.join(base, 'home')), true);
+  rmSync(base, { recursive: true, force: true });
   for (const workspace of ['/home/test/work', '/home/tester', '/tmp/project']) {
     assert.equal(workspaceContainsHome(workspace, '/home/test'), false, workspace);
     assert.doesNotThrow(() => createAgyInvoker({ home: '/home/test', workspace, provider: '/tmp/provider', agy: '/home/test/.local/bin/agy' }));

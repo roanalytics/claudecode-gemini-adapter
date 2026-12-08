@@ -24,7 +24,8 @@ export function parseDenyRead(value = '', home = homedir()) {
     .filter((entry) => path.isAbsolute(entry));
 }
 
-const real = (entry) => { try { return realpathSync(entry); } catch { return path.resolve(entry); } };
+// native: canonical case too, so /users/x matches /Users/x on a case-insensitive volume.
+const real = (entry) => { try { return realpathSync.native(entry); } catch { return path.resolve(entry); } };
 
 // The sandbox denies reading the workspace. When it is the home folder or contains it, agy cannot read its own
 // settings in ~/.gemini and exits at once ("open ~/.gemini/antigravity-cli/installation_id: operation not permitted").

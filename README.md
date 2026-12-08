@@ -38,7 +38,7 @@ flowchart LR
 | Requirement | Notes |
 |---|---|
 | macOS | Uses `/usr/bin/sandbox-exec` |
-| Node.js 22 or newer | `node --version`. If it is missing: `brew install node`, or the macOS installer from [nodejs.org](https://nodejs.org) |
+| Node.js 22 or newer | `node --version`. If it is missing, use the macOS installer from [nodejs.org](https://nodejs.org), or `brew install node` if you already have Homebrew |
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) | Tested with 2.1.339. No Anthropic account is needed to run it through this adapter |
 | [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) | Tested with 1.5.26, signed in with your Google account |
 
@@ -81,11 +81,11 @@ https://github.com/roanalytics/claudecode-gemini-adapter/blob/main/README.md. St
 Instructions for the agent:
 
 1. **Stop and ask first.** Show the user the notice at the top of this README and continue only if they accept the risk to their Google account.
-2. Check `sw_vers -productName` (must be macOS) and `node --version` (22 or newer). If Node is missing, **stop**: the user installs it (`brew install node` or the nodejs.org installer), because it can ask for their password.
+2. Check `sw_vers -productName` (must be macOS) and `node --version` (22 or newer). If Node is missing, **stop**: the user installs it with the nodejs.org installer (or `brew install node` if they already have Homebrew), because it asks for their password.
 3. Run the two installers from the quick start, then the adapter install command. Your shell will not pick up a PATH change, so call each program by its full path: `~/.local/bin/claude --version`, `~/.local/bin/agy --version`, `~/.local/bin/claude-gemini --help`. Tell the user about the PATH line in step 2 of the quick start.
-4. **Stop for the sign-in.** You cannot complete it. Ask the user to open their own terminal, run `~/.local/bin/agy`, sign in with Google in the browser, and exit with Ctrl+D.
+4. **Stop for the sign-in.** You cannot complete it. Ask the user to open their own terminal, run `~/.local/bin/agy`, sign in with Google in the browser, and exit with Ctrl+D. Then `~/.local/bin/agy models` must list ids such as `gemini-4-neon-low`.
 5. Run `~/.local/bin/claude-gemini --check` and fix every `✗` line it reports. `!` lines are notes.
-6. Verify from a project folder, not the home folder: `cd <project> && ~/.local/bin/claude-gemini -p "Reply with OK" --output-format json` must print a result of `OK`.
+6. Verify from any folder of the user's that is not the home folder (create an empty one if needed): `cd <folder> && ~/.local/bin/claude-gemini -p "Reply with OK" --output-format json` must print a result of `OK`. This headless run shows none of Claude Code's first-run screens; the user meets those the first time they start `claude-gemini` themselves.
 7. Never edit `~/.gemini` settings, use `sudo`, or skip Claude Code's permission prompts without asking the user.
 
 ## Everyday use
