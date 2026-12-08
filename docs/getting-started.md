@@ -69,7 +69,7 @@ Expected output on a healthy machine:
 ✓ Antigravity CLI (agy) found — /path/to/agy
 ✓ Antigravity signed in — 27 models available
 ✓ Antigravity profile — no conflicting settings
-✓ Model routing — fable=gemini-4-neon-xhigh opus=gemini-4-neon-high sonnet=gemini-4-neon-low haiku=gemini-3.8-flash-low
+✓ Model routing — fable=gemini-4-neon-xhigh opus=gemini-4-neon-high sonnet=gemini-4-neon-low haiku=gemini-4-neon-low
 ✓ Request log — ~/Library/Logs/claudecode-gemini-adapter/bridge.jsonl
 
 Ready. Run: claude-gemini

@@ -41,7 +41,9 @@ Defaults:
 | `fable` | `gemini-4-neon-xhigh` |
 | `opus` | `gemini-4-neon-high` |
 | `sonnet` | `gemini-4-neon-low` |
-| `haiku` | `gemini-3.8-flash-low` |
+| `haiku` | `gemini-4-neon-low` |
+
+`haiku` and `sonnet` share a model: `gemini-3.8-flash-low`, the earlier `haiku` route, stopped being listed by `agy models` on the test account in December 2026.
 
 Override one or more:
 
@@ -53,7 +55,7 @@ export CLAUDE_GEMINI_MODEL_HAIKU=gemini-4-hydrogen-low
 Rules:
 
 - The value must match `gemini-<name>`. Anything else stops the launcher with `INVALID_MODEL_OVERRIDE`.
-- Run `agy models` to see the ids your account offers. `claude-gemini --check` warns (`!`) when a routed id is not in that list.
+- Run `agy models` to see the ids your account offers. `claude-gemini --check` warns (`!`) when a routed id is not in that list, and a request to such a route fails once with `AGY_MODEL_UNAVAILABLE`.
 - Model ids the router does not know are rejected (`AGY_MODEL_NOT_ROUTED`); there is no silent fallback. If Antigravity answers with a different model than requested, the answer is rejected.
 
 ## Lean profile

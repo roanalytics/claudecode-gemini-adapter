@@ -7,7 +7,7 @@ const routes = {
   fable: 'gemini-4-neon-xhigh',
   opus: 'gemini-4-neon-high',
   sonnet: 'gemini-4-neon-low',
-  haiku: 'gemini-3.8-flash-low',
+  haiku: 'gemini-4-neon-low',
 };
 const token = 'synthetic-model-routing-test-token';
 const success = (id, model) => [
@@ -68,6 +68,22 @@ test('unknown model IDs and substitute model responses have no fallback', async 
   assert.equal(mismatch.status, 502);
   assert.equal(mismatch.headers.get('x-should-retry'), 'false');
   assert.match((await mismatch.json()).error.message, /^AGY_INVALID_RESULT/);
+  assert.equal(calls, 1);
+});
+
+test('a routed model the account does not offer fails once and says how to fix it', async (t) => {
+  let calls = 0;
+  const bridge = await createBridge({ token, infer: createRoutedAgyTransport({ invoke: async ({ args }) => {
+    calls++;
+    const model = args[args.indexOf('--model') + 1];
+    return JSON.stringify({ event: 'result', result: { conversation_id: '', status: 'ERROR', response: '',
+      error: `invalid model selection (--model "${model}" --effort ""): model ${model} is not recognized as a known model or custom model in settings` } });
+  } }) });
+  t.after(() => bridge.close());
+  const response = await post(bridge, 'haiku');
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get('x-should-retry'), 'false');
+  assert.match((await response.json()).error.message, /^AGY_MODEL_UNAVAILABLE: .*agy models.*CLAUDE_GEMINI_MODEL_/);
   assert.equal(calls, 1);
 });
 

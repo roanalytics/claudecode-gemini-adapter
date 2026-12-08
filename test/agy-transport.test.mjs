@@ -109,6 +109,16 @@ test('process failures are classified: timeout, quota and auth', async () => {
   await assert.rejects(failing({ stderrTail: 'E1 error getting token source: You are not logged into Antigravity' })(request), { message: 'AGY_AUTH_REQUIRED' });
 });
 
+test('a model the account does not offer is reported once with its own code', async () => {
+  const refusal = `invalid model selection (--model "${model}" --effort ""): model ${model} is not recognized as a known model or custom model in settings`;
+  const unavailable = (error) => error.message === 'AGY_MODEL_UNAVAILABLE' && error.status === 502 && error.retry === false;
+  // A pooled session sees the refusal as a lone result event; a stateless call sees the process fail.
+  assert.throws(() => decodeTurn([{ event: 'result', result: { conversation_id: '', status: 'ERROR', response: '', error: refusal } }], { model }), unavailable);
+  const failing = createAgyTransport({ model, invoke: async () => { throw Object.assign(Error('AGY_PROCESS_FAILED'), { stderrTail: `E1 printmode.go:311] Print mode: ${refusal}` }); } });
+  await assert.rejects(failing(request), unavailable);
+  assert.throws(() => decodeTurn([init, withResult({ status: 'ERROR', error: 'synthetic failure' })], { model }), { message: 'AGY_INVALID_RESULT' });
+});
+
 test('stateless requests above the safe event size fail explicitly instead of being truncated', async () => {
   let invoked = false;
   const infer = createAgyTransport({ model, invoke: async () => { invoked = true; return ndjson(init, success); } });

@@ -57,6 +57,7 @@ Claude Code shows `API Error: <status> <CODE>`. Codes marked "final" are returne
 | `AGY_EMPTY_RESULT` (final) | Gemini returned an empty answer even after a repair turn | Retry or switch model |
 | `AGY_INFERENCE_FAILED` | The `agy` process failed or exited | Retry once; look at the log line |
 | `AGY_MODEL_NOT_ROUTED` (final) | The model id is not one of the four routes | Use `/model` and pick a Gemini route |
+| `AGY_MODEL_UNAVAILABLE` (final) | Your Antigravity account does not offer the Gemini model behind this route | Run `agy models`, then pick another route with `/model` or set `CLAUDE_GEMINI_MODEL_<ROLE>` ([configuration](configuration.md#models)) |
 | `INVALID_MODEL_TOOL_CALL`, `INVALID_MODEL_ENVELOPE`, `TOOL_CHOICE_VIOLATION` (final) | Gemini proposed an unknown tool, invalid input, or ignored `tool_choice` even after a repair turn | Retry or rephrase; try `sonnet` |
 | `INVALID_MODEL_JSON` (final) | Gemini answered with a malformed JSON envelope twice, even after the lenient reader and a repair turn (code with many quotes is the usual cause) | Retry, ask for smaller edits, or try `sonnet` |
 | `OUTPUT_BUDGET_EXCEEDED`, `MISSING_MEASURED_USAGE` (final) | The answer exceeded `max_tokens`, or Antigravity reported no usage | Retry |

@@ -78,7 +78,7 @@ Everything after the adapter's own flags goes straight to Claude Code. Switch mo
 | `sonnet` (default) | `gemini-4-neon-low` | Everyday coding and subagents |
 | `opus` | `gemini-4-neon-high` | Planning and review |
 | `fable` | `gemini-4-neon-xhigh` | Hardest problems (slow: tens of seconds per turn) |
-| `haiku` | `gemini-3.8-flash-low` | Quick, narrow tasks and background requests |
+| `haiku` | `gemini-4-neon-low` | Background requests; same model as `sonnet` |
 
 Any route can be replaced with `CLAUDE_GEMINI_MODEL_<ROLE>`; see [configuration](docs/configuration.md).
 

@@ -4,6 +4,8 @@
 
 ### Fixed
 - Markdown links in answers render as clickable hyperlinks instead of `label (url)`. The launcher now passes the terminal's identity (`TERM_PROGRAM`, `TERM_PROGRAM_VERSION`) to Claude Code, which needs it to detect hyperlink support.
+- The `haiku` route works again. It pointed at `gemini-3.8-flash-low`, which `agy models` no longer lists, so every `haiku` request failed; it now uses `gemini-4-neon-low`, the same model as `sonnet` ([measurement](docs/performance.md)).
+- A route whose model your account does not offer fails once with `AGY_MODEL_UNAVAILABLE` and says how to fix it, instead of `AGY_INVALID_RESULT`.
 
 ## 0.2.0 — 2026-11-26
 

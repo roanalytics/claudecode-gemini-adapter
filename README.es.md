@@ -55,7 +55,7 @@ Cambia de modelo dentro de la sesión con `/model`.
 | `sonnet` (por defecto) | `gemini-4-neon-low` | Trabajo diario y subagentes |
 | `opus` | `gemini-4-neon-high` | Planeación y revisión |
 | `fable` | `gemini-4-neon-xhigh` | Problemas difíciles (lento) |
-| `haiku` | `gemini-3.8-flash-low` | Tareas rápidas y peticiones de fondo |
+| `haiku` | `gemini-4-neon-low` | Peticiones de fondo; mismo modelo que `sonnet` |
 
 ## Configuración básica
 
