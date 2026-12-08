@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-08
 
 ### Fixed
 - Markdown links in answers render as clickable hyperlinks instead of `label (url)`. The launcher now passes the terminal's identity (`TERM_PROGRAM`, `TERM_PROGRAM_VERSION`) to Claude Code, which needs it to detect hyperlink support.
