@@ -1,6 +1,6 @@
 {
   "name": "claudecode-gemini-adapter",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Use Claude Code with Gemini models through your own Antigravity CLI login. Claude Code runs the tools; Gemini only proposes them.",
   "keywords": [
     "claude-code",
