@@ -8,6 +8,10 @@ import { resolveBinary } from './binaries.mjs';
 import { root } from './paths.mjs';
 import { AGY_ALIASES, claudeAgyModelPins } from './agy-model-routes.mjs';
 
+// Claude Code decides from the terminal's identity whether hyperlinks are supported; without it every Markdown link
+// is printed as "label (url)".
+const TERMINAL_IDENTITY = ['TERM_PROGRAM', 'TERM_PROGRAM_VERSION'];
+
 export async function runHarness({ infer, args = [], cwd = process.cwd(), isolated = false, allowImages = false, maxConcurrent = 1,
   executable = resolveBinary('claude', 'CLAUDE_GEMINI_CLAUDE_BIN'), signal, capture = false, agyAlias, timeoutSeconds = 600,
   bridgeOptions = {}, aliases = AGY_ALIASES } = {}) {
@@ -21,8 +25,9 @@ export async function runHarness({ infer, args = [], cwd = process.cwd(), isolat
   const apiTimeout = String((timeoutSeconds + 60) * 1000);
   try {
     const settings = path.join(scratch, 'settings.json');
+    const terminal = Object.fromEntries(TERMINAL_IDENTITY.filter((name) => process.env[name]).map((name) => [name, process.env[name]]));
     const env = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: isolated ? path.join(scratch, 'home') : homedir(),
-      TERM: process.env.TERM ?? 'dumb', LANG: 'en_US.UTF-8', CLAUDE_GEMINI_ADAPTER_KEY: token,
+      TERM: process.env.TERM ?? 'dumb', ...terminal, LANG: 'en_US.UTF-8', CLAUDE_GEMINI_ADAPTER_KEY: token,
       ANTHROPIC_BASE_URL: bridge.url, ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '',
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_AUTOUPDATER: '1',
       DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1', DISABLE_PROMPT_CACHING: '1',
