@@ -114,7 +114,7 @@ export function validateRequest(input, { allowImages = false } = {}) {
   if (input.stream !== undefined && typeof input.stream !== 'boolean') fail('INVALID_STREAM');
   if (input.thinking && (input.thinking.type !== 'disabled' || Object.keys(input.thinking).length !== 1)) fail('THINKING_UNSUPPORTED');
   if (input.output_config && (Object.keys(input.output_config).some((key) => key !== 'effort')
-    || !['low', 'medium', 'high', 'max'].includes(input.output_config.effort))) fail('OUTPUT_CONFIG_UNSUPPORTED');
+    || !['low', 'medium', 'high', 'xhigh', 'max'].includes(input.output_config.effort))) fail('OUTPUT_CONFIG_UNSUPPORTED');
   for (const key of ['temperature', 'top_p', 'top_k']) {
     if (input[key] !== undefined && (!Number.isFinite(input[key]) || input[key] < 0)) fail('INVALID_SAMPLING');
   }

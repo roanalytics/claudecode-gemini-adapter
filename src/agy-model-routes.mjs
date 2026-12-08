@@ -5,7 +5,7 @@ export const AGY_ALIASES = Object.freeze({
   fable: 'gemini-4-neon-xhigh',
   opus: 'gemini-4-neon-high',
   sonnet: 'gemini-4-neon-low',
-  haiku: 'gemini-3.8-flash-low',
+  haiku: 'gemini-4-neon-low',
 });
 
 // CLAUDE_GEMINI_MODEL_FABLE|OPUS|SONNET|HAIKU replace the default route of one alias.

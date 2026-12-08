@@ -5,7 +5,7 @@ Claude Code keeps running your tools, permissions, subagents and slash commands.
 
 [Español](README.es.md) · [Getting started](docs/getting-started.md) · [Usage](docs/usage.md) · [Configuration](docs/configuration.md) · [Architecture](docs/architecture.md) · [Troubleshooting](docs/troubleshooting.md)
 
-> **Unofficial project.** It is not affiliated with, endorsed by or supported by Anthropic or Google. It starts the official `agy` (Antigravity CLI) program with your own signed-in account, as a subprocess behind a coding agent. Google's published position distinguishes scripts and CI from embedding the signed-in CLI behind another coding agent ([forum clarification](https://discuss.ai.google.dev/t/clarification-on-consumer-plan-policy-for-invoking-official-agy-via-local-subprocess/189905/2)). Read your account's terms and decide for yourself before using it. macOS only.
+> **Unofficial project. Read this before you use it.** It is not affiliated with, endorsed by or supported by Anthropic or Google. It starts the official `agy` (Antigravity CLI) program with your own signed-in account, as the model behind Claude Code. **Google says this is not allowed on consumer plans** (Free, Google AI Plus, Pro and Ultra). Its [FAQ](https://antigravity.google/docs/faq#can-i-use-third-party-software-such-as-claude-code-openclaw-or-opencode-with-my-antigravity-account) forbids repurposing Antigravity "as a raw model proxy for an external agent loop or inference backend", and a [forum clarification](https://discuss.ai.google.dev/t/clarification-on-consumer-plan-policy-for-invoking-official-agy-via-local-subprocess/189905/2) states that wrapping `agy` inside a third-party coding agent such as Claude Code violates the Terms of Service and "can result in account suspension or termination", even when the official binary is unmodified and no credentials are extracted. For third-party agents Google recommends a Gemini Enterprise or Google AI Studio API key, which this adapter does not use. If you use it, you accept that risk to your Google account. macOS only.
 
 ## What it does
 
@@ -45,22 +45,24 @@ flowchart LR
 ## Quick start
 
 ```sh
-# 1. Install Claude Code and the Antigravity CLI (see the links above), then sign in once:
+# 1. Install the two programs the adapter connects (skip any you already have)
+curl -fsSL https://claude.ai/install.sh | bash                 # Claude Code
+curl -fsSL https://antigravity.google/cli/install.sh | bash    # Antigravity CLI (agy)
+
+# 2. Sign in to Antigravity with your Google account (it opens your browser), then close it
 agy
 
-# 2. Install this adapter
-git clone https://github.com/roanalytics/claudecode-gemini-adapter.git
-cd claudecode-gemini-adapter
-npm link            # creates the `claude-gemini` command
+# 3. Install this adapter: creates the `claude-gemini` command
+npm install -g github:roanalytics/claudecode-gemini-adapter
 
-# 3. Check everything
+# 4. Check everything, then use it
 claude-gemini --check
-
-# 4. Use it
 claude-gemini
 ```
 
-`claude-gemini --check` prints one line per requirement (`✓` ok, `!` note, `✗` problem) and says exactly what to fix. No `npm link`? Symlink instead: `ln -sfn "$PWD/bin/claude-gemini.mjs" ~/.local/bin/claude-gemini`. Full walkthrough: [getting started](docs/getting-started.md).
+`claude-gemini --check` prints one line per requirement (`✓` ok, `!` note, `✗` problem) and says exactly what to fix. On its first run Claude Code asks for a theme, shows its security notes and asks whether you trust the folder: pick **Yes, I trust this folder** (the default is **No, exit**). It does not ask you to sign in to Anthropic.
+
+Prefer a checkout you can edit? Clone the repository and run `npm link` inside it. Full walkthrough: [getting started](docs/getting-started.md).
 
 ## Everyday use
 
@@ -78,7 +80,7 @@ Everything after the adapter's own flags goes straight to Claude Code. Switch mo
 | `sonnet` (default) | `gemini-4-neon-low` | Everyday coding and subagents |
 | `opus` | `gemini-4-neon-high` | Planning and review |
 | `fable` | `gemini-4-neon-xhigh` | Hardest problems (slow: tens of seconds per turn) |
-| `haiku` | `gemini-3.8-flash-low` | Quick, narrow tasks and background requests |
+| `haiku` | `gemini-4-neon-low` | Background requests; same model as `sonnet` |
 
 Any route can be replaced with `CLAUDE_GEMINI_MODEL_<ROLE>`; see [configuration](docs/configuration.md).
 

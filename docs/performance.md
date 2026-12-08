@@ -24,6 +24,7 @@ All numbers were measured against the official Antigravity CLI on 2026-11-25/26 
 | `--json-schema` | `num_turns` rises by 4 per event, `response` is duplicated, Flash Low took 15 s per turn instead of 2 s, and input tokens grew from 15,990 to 50,521 over three turns instead of 5,250 to 9,636. Rejected |
 | `--effort` | Conflicts with model ids that already carry an effort level (`--model gemini-4-neon-xhigh --effort low` is an error), so effort is chosen by choosing the model id |
 | Model speed for one simple tool proposal | Neon XHigh 39 s and 3,758 thinking tokens; Neon Low 6 s; Flash Low 4.7 s |
+| Replacement for the `haiku` route once `gemini-3.8-flash-low` stopped being listed (2026-12-08, Antigravity CLI 1.5.26; one simple tool proposal, stateless, three runs per model) | Neon Low 4.6–7.2 s, Carbon Low 4.5–5.7 s, Hydrogen Low 4.3–4.7 s; all nine proposals were correct. No clear speed difference, so `haiku` uses Neon Low, the only one of the three with a quality benchmark here |
 | Live canary, Neon Medium, four requests (two reads, a write, a shell command) | 7.9 s first request (15,435-character first event), then 10.9 s, 3.8 s, 2.8 s with 441, 503 and 325-character events; input tokens 8,918 to 16,656; exact file output |
 | Live canary, Flash Low | 5.0 s, then 2.4 s, 2.1 s, 1.5 s with the same event sizes; the written file had its two lines swapped in two of two runs (model quality, not transport) |
 | Heavy real profile (large global `CLAUDE.md`, memory plugins, MCP servers) | First turn split into two events of 153,351 and 47,372 characters; a follow-up event of 380 characters in 4.1 s; the lean profile removed about 2.4 KB |
@@ -37,7 +38,7 @@ Claude Code retry behavior is documented in [architecture](architecture.md#error
 
 - **The first turn of each conversation** carries the full context, so a heavy profile (very large `CLAUDE.md`, many always-on plugins, many MCP servers) makes it slower. Trimming those has the biggest effect, and it helps plain Claude Code too.
 - **Reasoning effort.** The `fable` route spends thousands of thinking tokens even on trivial steps.
-- **Background requests.** Claude Code issues small requests (titles, summaries) with different system prompts; each opens its own short-lived session. The `haiku` route keeps them cheap.
+- **Background requests.** Claude Code issues small requests (titles, summaries) with different system prompts; each opens its own short-lived session on the `haiku` route.
 
 ## Reproduce
 

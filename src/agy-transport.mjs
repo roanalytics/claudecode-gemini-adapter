@@ -6,6 +6,7 @@ import { renderFull } from './agy-render.mjs';
 
 const QUOTA = /RESOURCE_EXHAUSTED|rate limit|quota exceeded|\b429\b/i;
 const AUTH = /not logged|authentication (required|failed)|sign in/i;
+const MODEL = /invalid model selection|not recognized as a known model/i;
 
 const invalid = () => { throw deterministic('AGY_INVALID_RESULT'); };
 
@@ -13,6 +14,8 @@ const invalid = () => { throw deterministic('AGY_INVALID_RESULT'); };
 export function decodeTurn(events, { model, first = true, expectedTurns = 1, conversationId, toolNames = [] } = {}) {
   const result = events.at(-1);
   if (result?.event !== 'result') invalid();
+  // agy refuses a model the account does not offer with a lone error result, before any init event.
+  if (result.result?.status === 'ERROR' && MODEL.test(String(result.result.error ?? ''))) throw deterministic('AGY_MODEL_UNAVAILABLE');
   let id = conversationId;
   let body = events.slice(0, -1);
   if (first) {
@@ -59,6 +62,7 @@ export function classifyProcessError(error, signal) {
   const tail = String(error?.stderrTail ?? '');
   if (QUOTA.test(tail)) return new BridgeError('AGY_QUOTA', 429);
   if (AUTH.test(tail)) return deterministic('AGY_AUTH_REQUIRED');
+  if (MODEL.test(tail)) return deterministic('AGY_MODEL_UNAVAILABLE');
   return new BridgeError('AGY_INFERENCE_FAILED', 502, { meta: { stderrTail: tail } });
 }
 

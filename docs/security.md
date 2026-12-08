@@ -42,7 +42,7 @@ Settings that touch billing or identity (`useG1Credits` enabled, a custom `model
 - **Prompt injection still exists.** A malicious file can influence what Gemini proposes. Claude Code's permission prompts are your defense; avoid `bypassPermissions` on untrusted repositories.
 - **`sandbox-exec` is deprecated by Apple.** It works today and is what the Antigravity CLI's own sandbox mode relies on, but it is not a hardened virtual machine.
 - **Local malware** running as your user can read the per-run token from the process environment of Claude Code while a session runs.
-- **Account terms.** Using a signed-in CLI behind another coding agent may be restricted by the provider's terms; see the notice in the [README](../README.md).
+- **Account terms.** Google states that using the signed-in Antigravity CLI behind a third-party coding agent such as Claude Code is not allowed on consumer plans and can lead to account suspension or termination; see the notice in the [README](../README.md).
 
 ## Reviewing the isolation yourself
 

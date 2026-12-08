@@ -50,6 +50,7 @@ Claude Code shows `API Error: <status> <CODE>`. Codes marked "final" are returne
 |---|---|---|
 | `AGY_TIMEOUT` (final) | Gemini did not answer within the turn timeout | Switch to `sonnet` or `haiku` with `/model`, or raise `--gemini-timeout` |
 | `CONTEXT_TOO_LARGE` (final) | A request that cannot be split exceeded the safe size | Run `/clear` or start a new session |
+| `BODY_TOO_LARGE` (final), shown by Claude Code as "Request too large (max 32MB)" | The whole request, with every image and attachment pasted or read so far, is over 32 MB. Images count even though this route does not forward them to Gemini | Run `/compact`, or press Esc twice to go back and remove images |
 | `AGY_QUOTA` | Antigravity reported a quota or rate limit | Wait and retry; Claude Code retries with backoff |
 | `AGY_AUTH_REQUIRED` (final) | Antigravity is not signed in or its login expired | Run `agy` in a terminal and sign in again |
 | `AGY_NATIVE_ACTION` (final) | Gemini tried to run an Antigravity tool instead of proposing one | Retry; this should be rare. If it repeats, report it with the log line |
@@ -57,6 +58,8 @@ Claude Code shows `API Error: <status> <CODE>`. Codes marked "final" are returne
 | `AGY_EMPTY_RESULT` (final) | Gemini returned an empty answer even after a repair turn | Retry or switch model |
 | `AGY_INFERENCE_FAILED` | The `agy` process failed or exited | Retry once; look at the log line |
 | `AGY_MODEL_NOT_ROUTED` (final) | The model id is not one of the four routes | Use `/model` and pick a Gemini route |
+| `AGY_MODEL_UNAVAILABLE` (final) | Your Antigravity account does not offer the Gemini model behind this route | Run `agy models`, then pick another route with `/model` or set `CLAUDE_GEMINI_MODEL_<ROLE>` ([configuration](configuration.md#models)) |
+| `OUTPUT_CONFIG_UNSUPPORTED` (final) | Claude Code asked for an effort level or output option the adapter does not know. Accepted effort levels: `low`, `medium`, `high`, `xhigh`, `max`; the adapter does not forward them, the route's model sets the effort | Pick another level with `/effort`, and update the adapter |
 | `INVALID_MODEL_TOOL_CALL`, `INVALID_MODEL_ENVELOPE`, `TOOL_CHOICE_VIOLATION` (final) | Gemini proposed an unknown tool, invalid input, or ignored `tool_choice` even after a repair turn | Retry or rephrase; try `sonnet` |
 | `INVALID_MODEL_JSON` (final) | Gemini answered with a malformed JSON envelope twice, even after the lenient reader and a repair turn (code with many quotes is the usual cause) | Retry, ask for smaller edits, or try `sonnet` |
 | `OUTPUT_BUDGET_EXCEEDED`, `MISSING_MEASURED_USAGE` (final) | The answer exceeded `max_tokens`, or Antigravity reported no usage | Retry |

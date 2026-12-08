@@ -13,6 +13,8 @@ const HINTS = {
   AGY_INVALID_RESULT: 'Gemini returned an answer the bridge could not validate.',
   AGY_INFERENCE_FAILED: 'The Antigravity process failed. See ~/Library/Logs/claudecode-gemini-adapter/bridge.jsonl.',
   AGY_MODEL_NOT_ROUTED: 'This model id is not routed. Use /model and pick one of the Gemini routes.',
+  AGY_MODEL_UNAVAILABLE: 'Your Antigravity account does not offer this Gemini model. Run agy models, then pick another route with /model or set CLAUDE_GEMINI_MODEL_<ROLE>.',
+  OUTPUT_CONFIG_UNSUPPORTED: 'Claude Code asked for an effort level or output option this adapter does not know. Pick another level with /effort.',  BODY_TOO_LARGE: 'The request is larger than the bridge accepts (32 MB). Run /compact, or go back and remove images and attachments.',
   UNSUPPORTED_REQUEST_FIELD: 'The request body was not a JSON object.',
   INVALID_TOOLS: 'The request carried an invalid tools list.',
   UNSUPPORTED_TOOL_RESULT: 'A tool result contained a block the bridge cannot represent.',
@@ -29,7 +31,8 @@ const errorInfo = (error) => {
     message: HINTS[code] ? `${code}: ${HINTS[code]}` : code, meta: known ? error.meta : undefined };
 };
 
-export async function createBridge({ infer, token, maxBodyBytes = 2_000_000, allowImages = false, maxConcurrent = 1,
+// Claude Code re-sends every pasted or read image on each turn, and reports any 413 as "Request too large (max 32MB)".
+export async function createBridge({ infer, token, maxBodyBytes = 32 * 1024 * 1024, allowImages = false, maxConcurrent = 1,
   queueTimeoutMs = 0, maxQueue = 32, countTokens, log = () => {}, pingMs = 0 }) {
   if (typeof infer !== 'function' || typeof token !== 'string' || token.length < 16 ||
     typeof allowImages !== 'boolean' || !Number.isInteger(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 16) {

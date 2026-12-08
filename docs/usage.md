@@ -25,14 +25,14 @@ Claude Code's four model roles are mapped to Gemini routes:
 | `sonnet` (default) | `gemini-4-neon-low` | 2–8 s | Everyday coding, tool loops, subagents |
 | `opus` | `gemini-4-neon-high` | 5–20 s | Planning and review |
 | `fable` | `gemini-4-neon-xhigh` | 20–60 s | Hardest problems; spends thousands of reasoning tokens even for simple steps |
-| `haiku` | `gemini-3.8-flash-low` | 1–5 s | Quick, narrow tasks and Claude Code's background requests |
+| `haiku` | `gemini-4-neon-low` | 2–8 s | Claude Code's background requests; same model as `sonnet` |
 
 Switch with `/model` inside a session. Replace any route with an environment variable ([configuration](configuration.md#models)). List the ids your account can use with `agy models`.
 
 Guidance from measurements:
 
 - Prefer `sonnet`. `fable` took 39 s and about 3,700 thinking tokens just to propose reading one file.
-- `haiku` is fast and fine for reading and shell steps, but in a two-file write task it put two lines in the wrong order in two of two runs. Prefer `sonnet` whenever exact edits matter.
+- `haiku` and `sonnet` share a model, so they behave the same. To try another model for `haiku`, set `CLAUDE_GEMINI_MODEL_HAIKU` ([configuration](configuration.md#models)).
 - Subagents launched by Claude Code use the route Claude assigns them; under a `fable` parent the built-in general-purpose subagents run on the `sonnet` route.
 
 ## Tools, permissions and MCP
@@ -83,5 +83,5 @@ One JSON line per request: model, whether the session was new or reused, event s
 
 1. Run `claude-gemini --check` after upgrading Claude Code or the Antigravity CLI.
 2. Restart sessions after updating the adapter.
-3. Keep `sonnet` for edits, `haiku` for quick questions, `fable` only when needed.
+3. Keep `sonnet` for everyday work and `fable` only when needed.
 4. When something fails, read the error code; [troubleshooting](troubleshooting.md) lists every one.

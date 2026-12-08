@@ -140,7 +140,7 @@ const scenarios = [
     return [verdict(clean(run) && words > 900, run, `${words} words`), run]; }],
   ['Every alias works as the primary model', async () => {
     const dir = await scratch('aliases'); const checked = []; let last = null;
-    for (const [name, model] of [['haiku', 'gemini-3.8-flash-low'], ['sonnet', 'gemini-4-neon-low'], ['opus', 'gemini-4-neon-high'], ['fable', 'gemini-4-neon-xhigh']]) {
+    for (const [name, model] of [['haiku', 'gemini-4-neon-low'], ['sonnet', 'gemini-4-neon-low'], ['opus', 'gemini-4-neon-high'], ['fable', 'gemini-4-neon-xhigh']]) {
       const m = token(); last = await claude(dir, `Reply with exactly ${m} and nothing else.`, { model: name, timeout: name === 'fable' ? 600_000 : 300_000 });
       checked.push(`${name}:${clean(last) && last.text.includes(m) && last.models.includes(model) ? 'ok' : 'FAIL'}`);
     }

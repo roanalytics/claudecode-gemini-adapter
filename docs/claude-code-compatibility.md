@@ -55,7 +55,7 @@ Each scenario launches the real `claude-gemini` launcher with Claude Code in hea
 | Images and PDFs | Claude Code can read them, but this route does not forward them to Gemini. The model sees a placeholder and tells you it cannot see the file. Everything else in the conversation continues normally |
 | `WebSearch` | Runs on Anthropic's servers and cannot work here. The tool is removed from what the model sees; use `WebFetch` instead |
 | Extended thinking, Anthropic prompt caching | Not used; answers are returned whole, not token by token |
-| `haiku` on exact edits | Fast and fine for reading and shell steps, but in a two-file write task it ordered two lines wrongly in two of two runs. Use `sonnet` when exact edits matter |
+| `haiku` route | Uses the same model as `sonnet`. The Flash model it used when the matrix above was run is no longer listed by `agy models`; scenario 18 has not been rerun since |
 | `fable` speed | Often 20–60 s per turn; it spends thousands of reasoning tokens even on trivial steps |
 | Asynchronous results in headless mode (`Monitor` events, replies to `SendMessage`) | Claude Code delivers them between turns, and a headless run ends as soon as the model answers in text. The model must keep itself in the turn by calling a tool (for example `sleep` in `Bash`). In the canary the first attempt of both scenarios ended with "waiting for the event" until the prompt told the model to keep polling; interactive sessions are not affected |
 | Gemini-side tools | Disabled by design; only Claude Code executes tools ([security](security.md)) |
