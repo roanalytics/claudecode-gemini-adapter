@@ -7,6 +7,7 @@
 - The `haiku` route works again. It pointed at `gemini-3.8-flash-low`, which `agy models` no longer lists, so every `haiku` request failed; it now uses `gemini-4-neon-low`, the same model as `sonnet` ([measurement](docs/performance.md)).
 - A route whose model your account does not offer fails once with `AGY_MODEL_UNAVAILABLE` and says how to fix it, instead of `AGY_INVALID_RESULT`.
 - Claude Code's `xhigh` effort level is accepted; it used to end every request with a bare `OUTPUT_CONFIG_UNSUPPORTED`, which now carries a hint for levels the adapter still does not know.
+- Pasting or reading a few images no longer ends the session with "Request too large (max 32MB)". The bridge rejected any request above 2 MB, although images are replaced by a placeholder before reaching Gemini; it now accepts up to 32 MB, the limit that message states.
 
 ### Changed
 - The notice in both READMEs states Google's position plainly: using the signed-in Antigravity CLI behind a third-party coding agent is not allowed on consumer plans and can lead to account suspension or termination.

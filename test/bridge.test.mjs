@@ -349,6 +349,23 @@ test('options that change meaning are still rejected once', async (t) => {
   }
 });
 
+test('a conversation carrying images fits the default body cap, and the cap still answers once with a hint', async (t) => {
+  let received;
+  const { post } = await withBridge(t, async (body) => { received = body; return answer(); });
+  const image = { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'A'.repeat(3_000_000) } };
+  const response = await post(request({ messages: [{ role: 'user', content: [image, { type: 'text', text: 'Hello' }] }] }));
+  assert.equal(response.status, 200);
+  assert.equal(received.messages[0].content[0].type, 'image');
+  const token = randomUUID();
+  const capped = await createBridge({ infer: async () => answer(), token, maxBodyBytes: 500 });
+  t.after(() => capped.close());
+  const rejected = await fetch(capped.url + '/v1/messages', { method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': token }, body: JSON.stringify(request({ system: 'x'.repeat(600) })) });
+  assert.equal(rejected.status, 413);
+  assert.equal(rejected.headers.get('x-should-retry'), 'false');
+  assert.match((await rejected.json()).error.message, /^BODY_TOO_LARGE: .*\/compact/);
+});
+
 test('every effort level Claude Code offers is accepted, and an unknown one is rejected with a hint', async (t) => {
   const { post } = await withBridge(t, async () => answer());
   for (const effort of ['low', 'medium', 'high', 'xhigh', 'max']) {
