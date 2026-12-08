@@ -38,9 +38,11 @@ flowchart LR
 | Requirement | Notes |
 |---|---|
 | macOS | Uses `/usr/bin/sandbox-exec` |
-| Node.js 22 or newer | Unit tests pass on 22.23 and 26.13 |
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) | Tested with 2.1.332. No Anthropic account is needed to run it through this adapter |
-| [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) | Tested with 1.5.17, signed in (run `agy` once) |
+| Node.js 22 or newer | `node --version`. If it is missing, use the macOS installer from [nodejs.org](https://nodejs.org), or `brew install node` if you already have Homebrew |
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) | Tested with 2.1.339. No Anthropic account is needed to run it through this adapter |
+| [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) | Tested with 1.5.26, signed in with your Google account |
+
+Git and Xcode's command line tools are not needed.
 
 ## Quick start
 
@@ -49,20 +51,42 @@ flowchart LR
 curl -fsSL https://claude.ai/install.sh | bash                 # Claude Code
 curl -fsSL https://antigravity.google/cli/install.sh | bash    # Antigravity CLI (agy)
 
-# 2. Sign in to Antigravity with your Google account (it opens your browser), then close it
+# 2. Both install into ~/.local/bin. If `command -v claude` finds nothing, add it to your PATH once:
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+
+# 3. Sign in to Antigravity with your Google account (it opens your browser), then exit with Ctrl+D
 agy
 
-# 3. Install this adapter: creates the `claude-gemini` command
-npm install -g github:roanalytics/claudecode-gemini-adapter
+# 4. Install this adapter into ~/.local/bin (no sudo, no git)
+npm install -g --prefix ~/.local https://github.com/roanalytics/claudecode-gemini-adapter/archive/refs/tags/v0.2.2.tar.gz
 
-# 4. Check everything, then use it
+# 5. Check everything, then use it inside a project folder (never your home folder)
 claude-gemini --check
-claude-gemini
+cd ~/my-project && claude-gemini
 ```
 
 `claude-gemini --check` prints one line per requirement (`✓` ok, `!` note, `✗` problem) and says exactly what to fix. On its first run Claude Code asks for a theme, shows its security notes and asks whether you trust the folder: pick **Yes, I trust this folder** (the default is **No, exit**). It does not ask you to sign in to Anthropic.
 
-Prefer a checkout you can edit? Clone the repository and run `npm link` inside it. Full walkthrough: [getting started](docs/getting-started.md).
+Prefer a checkout you can edit? Clone the repository and run `npm link` inside it (this path needs git). Full walkthrough: [getting started](docs/getting-started.md).
+
+## Install with a coding agent
+
+Paste this into Claude Code, Codex or another coding agent on the Mac where you want the adapter:
+
+```text
+Install claudecode-gemini-adapter by following the section "Install with a coding agent" of
+https://github.com/roanalytics/claudecode-gemini-adapter/blob/main/README.md. Stop and ask me at every step it marks as mine.
+```
+
+Instructions for the agent:
+
+1. **Stop and ask first.** Show the user the notice at the top of this README and continue only if they accept the risk to their Google account.
+2. Check `sw_vers -productName` (must be macOS) and `node --version` (22 or newer). If Node is missing, **stop**: the user installs it with the nodejs.org installer (or `brew install node` if they already have Homebrew), because it asks for their password.
+3. Run the two installers from the quick start, then the adapter install command. Your shell will not pick up a PATH change, so call each program by its full path: `~/.local/bin/claude --version`, `~/.local/bin/agy --version`, `~/.local/bin/claude-gemini --help`. Tell the user about the PATH line in step 2 of the quick start.
+4. **Stop for the sign-in.** You cannot complete it. Ask the user to open their own terminal, run `~/.local/bin/agy`, sign in with Google in the browser, and exit with Ctrl+D. Then `~/.local/bin/agy models` must list ids such as `gemini-4-neon-low`.
+5. Run `~/.local/bin/claude-gemini --check` and fix every `✗` line it reports. `!` lines are notes.
+6. Verify from any folder of the user's that is not the home folder (create an empty one if needed): `cd <folder> && ~/.local/bin/claude-gemini -p "Reply with OK" --output-format json` must print a result of `OK`. This headless run shows none of Claude Code's first-run screens; the user meets those the first time they start `claude-gemini` themselves.
+7. Never edit `~/.gemini` settings, use `sudo`, or skip Claude Code's permission prompts without asking the user.
 
 ## Everyday use
 

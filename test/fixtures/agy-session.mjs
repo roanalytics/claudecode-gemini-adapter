@@ -1,5 +1,5 @@
 // Synthetic long-lived `agy` stand-in: one NDJSON `user` event per line, one `result` per event.
-// FIXTURE_MODE: hang (never answers) | badtool-once | badtool-always | empty-once | crash-after-first
+// FIXTURE_MODE: hang (never answers) | badtool-once | badtool-always | empty-once | crash-after-first | unsigned
 import assert from 'node:assert/strict';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,6 +21,11 @@ for await (const line of createInterface({ input: process.stdin })) {
     static: text.includes('<harness_system>'), delta: text.includes('<conversation_delta>'),
     part: /\[context part (\d+)\/(\d+)/.exec(text)?.slice(1, 3), lean: text.includes('[omitted by lean profile') }) + '\n');
   if (mode === 'hang') continue;
+  if (mode === 'unsigned') {
+    // Measured shape of an agy that is not signed in: one ERROR result, no init, exit 1.
+    emit({ event: 'result', result: { conversation_id: '', status: 'ERROR', response: '', error: 'authentication failed or timed out', num_turns: 0 } });
+    process.exit(1);
+  }
   if (turns === 1) emit({ event: 'init', conversation_id: id, init: { model, permission_mode: 'request-review', tools: [] } });
   emit({ event: 'step_update', step_update: { conversation_id: id, step_type: 'user_input', state: 'DONE' } });
   if (text.includes('<tool name="Read"')) readKnown = true;

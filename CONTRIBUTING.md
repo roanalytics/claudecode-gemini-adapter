@@ -53,6 +53,12 @@ See [docs/testing.md](docs/testing.md) for the complete replicable regression gu
 
 **Handle a new Claude Code content block.** Accept it in `validateRequest` only if it is safe to represent, render a placeholder in `src/agy-render.mjs`, and add a test in `test/bridge.test.mjs` and `test/agy-render.test.mjs`.
 
+## Releasing
+
+1. Bump `version` in `package.json`, rename the changelog's "Unreleased" heading to the version and date, and change the tag in the install URL (`archive/refs/tags/vX.Y.Z.tar.gz`) in `README.md`, `README.es.md` and `docs/getting-started.md`.
+2. Merge, then tag the merge commit and publish the GitHub Release right away: until the tag exists, the install URL in the README returns 404.
+3. Copy the install command from the merged README and run it in a fresh `HOME`, then `claude-gemini --check`.
+
 ## Pull requests
 
 Keep them focused, describe the problem and how you verified it, and list the commands you ran. By contributing you agree that your work is released under the MIT license.

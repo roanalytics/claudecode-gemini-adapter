@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 import { AGY_ALIASES, createRoutedAgyTransport, resolveAliases } from '../src/agy-model-routes.mjs';
 import { resolveConcurrency } from '../src/agy-limits.mjs';
 import { inspectAgyProfile } from '../src/agy-profile.mjs';
-import { createAgyInvoker, parseDenyRead, writeBridgeAgent } from '../src/agy-process.mjs';
+import { createAgyInvoker, parseDenyRead, workspaceContainsHome, writeBridgeAgent } from '../src/agy-process.mjs';
 import { createSessionPool } from '../src/agy-session-pool.mjs';
 import { estimateTokens, loadLeanRules } from '../src/agy-render.mjs';
 import { resolveBinary } from '../src/binaries.mjs';
@@ -26,6 +26,7 @@ const MESSAGES = {
   INVALID_MAX_CONCURRENT: 'CLAUDE_GEMINI_MAX_CONCURRENT must be an integer between 1 and 16.',
   INVALID_MAX_SESSIONS: 'CLAUDE_GEMINI_MAX_SESSIONS must be an integer at least CLAUDE_GEMINI_MAX_CONCURRENT and at most 32.',
   INVALID_AGY_ALIAS: '--gemini-model must be one of fable, opus, sonnet or haiku.',
+  WORKSPACE_CONTAINS_HOME: 'Start claude-gemini inside a project folder, not your home folder or a folder that contains it (for example: cd ~/my-project && claude-gemini). The sandbox hides the working folder from the Antigravity CLI, which keeps its own settings in ~/.gemini.',
 };
 
 const ENV_HELP = [
@@ -84,12 +85,14 @@ function doctor({ json }) {
     add('ok', 'Concurrency', `maxConcurrent=${limits.maxConcurrent} maxSessions=${limits.maxSessions}`);
   } catch (error) { add('fail', 'Concurrency', MESSAGES[error.message] ?? error.message); }
   add('ok', 'Request log', process.env.CLAUDE_GEMINI_LOG === '0' ? 'disabled' : DEFAULT_LOG);
+  if (workspaceContainsHome(process.cwd(), home)) add('warn', 'Working folder', 'this is your home folder or contains it; start claude-gemini inside a project folder (cd ~/my-project)');
   const failed = items.some((item) => item.status === 'fail');
   if (json) console.log(JSON.stringify({ status: failed ? 'fail' : 'ok', items }, null, 2));
   else {
     const marks = { ok: '✓', fail: '✗', warn: '!' };
     for (const item of items) console.log(`${marks[item.status]} ${item.title}${item.detail ? ` — ${item.detail}` : ''}`);
-    console.log(failed ? '\nNot ready: fix the ✗ items above.' : '\nReady. Run: claude-gemini');
+    const elsewhere = items.some((item) => item.title === 'Working folder');
+    console.log(failed ? '\nNot ready: fix the ✗ items above.' : elsewhere ? '\nReady. Run it inside a project folder: cd ~/my-project && claude-gemini' : '\nReady. Run: claude-gemini');
   }
   return failed ? 1 : 0;
 }

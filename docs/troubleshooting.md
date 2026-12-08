@@ -28,6 +28,7 @@ The launcher prints `claude-gemini: <explanation> [CODE]` and exits with status 
 | `INVALID_MAX_CONCURRENT` | `CLAUDE_GEMINI_MAX_CONCURRENT` is not an integer from 1 to 16 | Set an integer from 1 to 16, or unset it for the default (`4`) |
 | `INVALID_MAX_SESSIONS` | `CLAUDE_GEMINI_MAX_SESSIONS` is not an integer between `maxConcurrent` and 32 | Set an integer `>= CLAUDE_GEMINI_MAX_CONCURRENT` and `<= 32`, or unset it |
 | `INVALID_AGY_ALIAS` | `--gemini-model` is not `fable`, `opus`, `sonnet` or `haiku` | Use one of those |
+| `WORKSPACE_CONTAINS_HOME` | You started it in your home folder or a folder that contains it (`/`, `/Users`). The sandbox hides the working folder from the Antigravity CLI, which then cannot read its own settings in `~/.gemini` | `cd` into a project folder and start it there |
 | `BRIDGE_START_FAILED` | Unexpected startup failure | Run `claude-gemini --check` and read the failing line |
 
 ## Profile notes
@@ -41,6 +42,7 @@ The launcher prints `claude-gemini: <explanation> [CODE]` and exits with status 
 | `AGY_MCP_PRESENT` | `~/.gemini/config/mcp_config.json` is not empty | None; MCP servers are disabled inside the adapter. Configure MCP in Claude Code instead |
 | `AGY_CUSTOMIZATIONS_PRESENT` | Global Antigravity rules, skills, `GEMINI.md` or `AGENTS.md` exist | None; the adapter's agent ignores them. They can add tokens to plain `agy`, not to this adapter |
 | Routed models available (`!`) | A routed model id is not listed by `agy models` for your account | Override the route with `CLAUDE_GEMINI_MODEL_<ROLE>` |
+| Working folder (`!`) | You ran the check in your home folder or a folder that contains it; the launcher refuses to start there (`WORKSPACE_CONTAINS_HOME`) | `cd` into a project folder before `claude-gemini` |
 
 ## Errors during a session
 

@@ -1,4 +1,5 @@
 import { execFile as execFileDefault, spawn as spawnDefault } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
@@ -23,8 +24,20 @@ export function parseDenyRead(value = '', home = homedir()) {
     .filter((entry) => path.isAbsolute(entry));
 }
 
+// native: canonical case too, so /users/x matches /Users/x on a case-insensitive volume.
+const real = (entry) => { try { return realpathSync.native(entry); } catch { return path.resolve(entry); } };
+
+// The sandbox denies reading the workspace. When it is the home folder or contains it, agy cannot read its own
+// settings in ~/.gemini and exits at once ("open ~/.gemini/antigravity-cli/installation_id: operation not permitted").
+export function workspaceContainsHome(workspace, home = homedir()) {
+  const contains = (folder, user) => user === folder || user.startsWith(folder.endsWith(path.sep) ? folder : folder + path.sep);
+  // Lexical and resolved forms both count: HOME may be written through a symlink (/tmp -> /private/tmp) or not exist.
+  return contains(path.resolve(workspace), path.resolve(home)) || contains(real(workspace), real(home));
+}
+
 export function createAgyInvoker({ home = homedir(), workspace, provider, agy = path.join(home, '.local/bin/agy'), denyRead = [],
   turnLimit = Infinity, timeoutMs = 600_000, printTimeout = '0s', execFile = execFileDefault, spawn = spawnDefault } = {}) {
+  if (workspace !== undefined && workspaceContainsHome(workspace, home)) throw Error('WORKSPACE_CONTAINS_HOME');
   const quote = JSON.stringify;
   const guard = [
     '(version 1)',
@@ -69,7 +82,7 @@ export function createAgyInvoker({ home = homedir(), workspace, provider, agy = 
           e?.step_update?.tool_name || e?.step_update?.subagent_info),
       });
       if (error) {
-        reject(Object.assign(Error('AGY_PROCESS_FAILED'), { stderrTail: stderrTail(stderr),
+        reject(Object.assign(Error('AGY_PROCESS_FAILED'), { stderrTail: stderrTail(stderr), resultError: String(result?.error ?? ''),
           timedOut: error.killed === true && error.signal === 'SIGKILL' && !signal?.aborted }));
       } else resolve(stdout);
     });
