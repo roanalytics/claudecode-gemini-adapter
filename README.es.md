@@ -24,9 +24,11 @@ Gemini propone una llamada a herramienta, **Claude Code la ejecuta** y devuelve 
 ## Requisitos
 
 - macOS (usa `/usr/bin/sandbox-exec`).
-- Node.js 22 o superior.
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) instalado (no necesitas cuenta de Anthropic para usarlo con este adaptador).
-- [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) instalado y con sesión iniciada (ejecuta `agy` una vez).
+- Node.js 22 o superior (`node --version`). Si no lo tienes: `brew install node`, o el instalador para macOS de [nodejs.org](https://nodejs.org).
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) (probado con 2.1.339; no necesitas cuenta de Anthropic para usarlo con este adaptador).
+- [Antigravity CLI (`agy`)](https://antigravity.google/docs/getting-started/) (probado con 1.5.26), con sesión iniciada con tu cuenta de Google.
+
+No necesitas git ni las herramientas de línea de comandos de Xcode.
 
 ## Instalación
 
@@ -35,20 +37,34 @@ Gemini propone una llamada a herramienta, **Claude Code la ejecuta** y devuelve 
 curl -fsSL https://claude.ai/install.sh | bash                 # Claude Code
 curl -fsSL https://antigravity.google/cli/install.sh | bash    # Antigravity CLI (agy)
 
-# 2. Inicia sesión en Antigravity con tu cuenta de Google (abre el navegador) y ciérralo
+# 2. Ambos se instalan en ~/.local/bin. Si `command -v claude` no encuentra nada, agrégalo a tu PATH una vez:
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+
+# 3. Inicia sesión en Antigravity con tu cuenta de Google (abre el navegador) y sal con Ctrl+D
 agy
 
-# 3. Instala el adaptador: crea el comando `claude-gemini`
-npm install -g github:roanalytics/claudecode-gemini-adapter
+# 4. Instala el adaptador en ~/.local/bin (sin sudo ni git)
+npm install -g --prefix ~/.local https://github.com/roanalytics/claudecode-gemini-adapter/archive/refs/tags/v0.2.2.tar.gz
 
-# 4. Verifica todo y úsalo
+# 5. Verifica todo y úsalo dentro de una carpeta de proyecto (nunca en tu carpeta de inicio)
 claude-gemini --check
-claude-gemini
+cd ~/mi-proyecto && claude-gemini
 ```
 
 En su primer arranque, Claude Code pide un tema, muestra sus notas de seguridad y pregunta si confías en la carpeta: elige **Yes, I trust this folder** (la opción por defecto es **No, exit**). No pide iniciar sesión en Anthropic.
 
-¿Prefieres una copia que puedas editar? Clona el repositorio y ejecuta `npm link` dentro; la [guía paso a paso](docs/getting-started.md) lo explica.
+¿Prefieres una copia que puedas editar? Clona el repositorio y ejecuta `npm link` dentro (esta vía sí necesita git); la [guía paso a paso](docs/getting-started.md) lo explica.
+
+## Instalar con un agente de código
+
+Pega esto en Claude Code, Codex u otro agente de código, en la Mac donde quieres el adaptador:
+
+```text
+Instala claudecode-gemini-adapter siguiendo la sección "Install with a coding agent" de
+https://github.com/roanalytics/claudecode-gemini-adapter/blob/main/README.md. Detente y pregúntame en cada paso que marque como mío.
+```
+
+El agente sigue las instrucciones de esa sección del [README en inglés](README.md#install-with-a-coding-agent): te pide aceptar el aviso de arriba antes de instalar nada, te deja a ti instalar Node si falta y te pide que tú inicies sesión en Google con `agy` en tu propia terminal, porque un agente no puede hacerlo.
 
 ## Uso diario
 

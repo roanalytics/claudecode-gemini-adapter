@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2 — 2026-12-08
+
+### Fixed
+- Starting `claude-gemini` in your home folder (where a new terminal opens) no longer leaves Claude Code retrying for minutes with no answer. The sandbox hid the working folder from the Antigravity CLI, which then could not read its own settings in `~/.gemini` and exited at once. The launcher now refuses to start there with `WORKSPACE_CONTAINS_HOME` and says what to do, and `claude-gemini --check` adds a note.
+- An Antigravity CLI that is not signed in is reported once as `AGY_AUTH_REQUIRED` ("run agy to sign in"), instead of `AGY_INVALID_RESULT`, or `AGY_INFERENCE_FAILED` with retries when persistent sessions are off.
+
+### Changed
+- Installing needs neither git nor `sudo`: the quick start installs the release tarball into `~/.local/bin` with `npm install -g --prefix ~/.local`. The previous `github:` form failed on a Mac without Xcode's command line tools.
+- The quick start covers Node.js, the PATH line both official installers ask for, how to leave `agy` after signing in, and starting inside a project folder. A new "Install with a coding agent" section gives agents the steps and the points where they must stop for the user.
+
 ## 0.2.1 — 2026-12-08
 
 ### Fixed
