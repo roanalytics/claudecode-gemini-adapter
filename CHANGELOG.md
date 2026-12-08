@@ -8,6 +8,9 @@
 - A route whose model your account does not offer fails once with `AGY_MODEL_UNAVAILABLE` and says how to fix it, instead of `AGY_INVALID_RESULT`.
 - Claude Code's `xhigh` effort level is accepted; it used to end every request with a bare `OUTPUT_CONFIG_UNSUPPORTED`, which now carries a hint for levels the adapter still does not know.
 
+### Changed
+- The notice in both READMEs states Google's position plainly: using the signed-in Antigravity CLI behind a third-party coding agent is not allowed on consumer plans and can lead to account suspension or termination.
+
 ## 0.2.0 — 2026-11-26
 
 First public release under the name **claudecode-gemini-adapter** (previously an internal prototype). The command stays `claude-gemini`.
