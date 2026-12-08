@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createAgyInvoker, parseDenyRead, writeBridgeAgent } from '../src/agy-process.mjs';
+import { createAgyInvoker, parseDenyRead, workspaceContainsHome, writeBridgeAgent } from '../src/agy-process.mjs';
 
 const model = 'gemini-4-neon-medium';
 const output = [
@@ -92,6 +92,31 @@ test('sandbox denies generic credential locations and user extras, and nothing p
   }
   assert.ok(live.guard.includes('[.]env'));
   assert.ok(!/Workspace|\.config\/ro/.test(live.guard));
+});
+
+test('a working folder that is the home folder or contains it is refused before any process starts', () => {
+  for (const workspace of ['/home/test', '/home/test/', '/home', '/']) {
+    assert.equal(workspaceContainsHome(workspace, '/home/test'), true, workspace);
+    let spawned = false;
+    assert.throws(() => createAgyInvoker({ home: '/home/test', workspace, provider: '/tmp/provider', agy: '/home/test/.local/bin/agy',
+      execFile: () => { spawned = true; }, spawn: () => { spawned = true; } }), { message: 'WORKSPACE_CONTAINS_HOME' }, workspace);
+    assert.equal(spawned, false);
+  }
+  for (const workspace of ['/home/test/work', '/home/tester', '/tmp/project']) {
+    assert.equal(workspaceContainsHome(workspace, '/home/test'), false, workspace);
+    assert.doesNotThrow(() => createAgyInvoker({ home: '/home/test', workspace, provider: '/tmp/provider', agy: '/home/test/.local/bin/agy' }));
+  }
+});
+
+test('a failed process exposes the error from its result event', async () => {
+  const refusal = JSON.stringify({ event: 'result', result: { conversation_id: '', status: 'ERROR', response: '', error: 'authentication failed or timed out' } });
+  const execFile = (command, args, options, callback) => {
+    callback(Object.assign(Error('exit 1'), { code: 1 }), refusal + '\n', 'I1208 synthetic\n');
+    return { stdin: { on() {}, end() {} } };
+  };
+  const live = createAgyInvoker({ home: '/home/test', workspace: '/home/test/work', provider: '/tmp/provider', agy: '/home/test/.local/bin/agy', execFile });
+  await assert.rejects(live.invoke({ args: ['--model', model], stdin: '{}\n' }),
+    (error) => error.message === 'AGY_PROCESS_FAILED' && error.resultError === 'authentication failed or timed out');
 });
 
 test('CLAUDE_GEMINI_DENY_READ keeps only absolute paths and expands ~', () => {

@@ -14,8 +14,13 @@ const invalid = () => { throw deterministic('AGY_INVALID_RESULT'); };
 export function decodeTurn(events, { model, first = true, expectedTurns = 1, conversationId, toolNames = [] } = {}) {
   const result = events.at(-1);
   if (result?.event !== 'result') invalid();
-  // agy refuses a model the account does not offer with a lone error result, before any init event.
-  if (result.result?.status === 'ERROR' && MODEL.test(String(result.result.error ?? ''))) throw deterministic('AGY_MODEL_UNAVAILABLE');
+  // agy reports these with a lone error result, before any init event (measured for model and sign-in).
+  if (result.result?.status === 'ERROR') {
+    const text = String(result.result.error ?? '');
+    if (QUOTA.test(text)) throw new BridgeError('AGY_QUOTA', 429);
+    if (AUTH.test(text)) throw deterministic('AGY_AUTH_REQUIRED');
+    if (MODEL.test(text)) throw deterministic('AGY_MODEL_UNAVAILABLE');
+  }
   let id = conversationId;
   let body = events.slice(0, -1);
   if (first) {
@@ -36,12 +41,7 @@ export function decodeTurn(events, { model, first = true, expectedTurns = 1, con
   }
   const outcome = result.result;
   if (outcome?.finished_reason === 'print_timeout') throw deterministic('AGY_TIMEOUT');
-  if (outcome?.status === 'ERROR') {
-    const text = String(outcome.error ?? '');
-    if (QUOTA.test(text)) throw new BridgeError('AGY_QUOTA', 429);
-    if (AUTH.test(text)) throw deterministic('AGY_AUTH_REQUIRED');
-    throw new BridgeError('AGY_INVALID_RESULT', 502);
-  }
+  if (outcome?.status === 'ERROR') throw new BridgeError('AGY_INVALID_RESULT', 502);
   if (outcome?.status !== 'SUCCESS' || outcome.conversation_id !== id || outcome.num_turns !== expectedTurns
     || typeof outcome.response !== 'string') invalid();
   const usage = outcome.usage;
@@ -60,9 +60,10 @@ export function classifyProcessError(error, signal) {
   if (signal?.aborted) return new BridgeError('INFERENCE_ABORTED');
   if (error?.timedOut) return deterministic('AGY_TIMEOUT');
   const tail = String(error?.stderrTail ?? '');
-  if (QUOTA.test(tail)) return new BridgeError('AGY_QUOTA', 429);
-  if (AUTH.test(tail)) return deterministic('AGY_AUTH_REQUIRED');
-  if (MODEL.test(tail)) return deterministic('AGY_MODEL_UNAVAILABLE');
+  const text = `${tail}\n${String(error?.resultError ?? '')}`;
+  if (QUOTA.test(text)) return new BridgeError('AGY_QUOTA', 429);
+  if (AUTH.test(text)) return deterministic('AGY_AUTH_REQUIRED');
+  if (MODEL.test(text)) return deterministic('AGY_MODEL_UNAVAILABLE');
   return new BridgeError('AGY_INFERENCE_FAILED', 502, { meta: { stderrTail: tail } });
 }
 

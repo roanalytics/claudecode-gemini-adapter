@@ -105,6 +105,13 @@ test('an empty answer is repaired once', async (t) => {
   assert.equal((await events()).length, 2);
 });
 
+test('an Antigravity CLI that is not signed in fails once with AGY_AUTH_REQUIRED and is not respawned', async (t) => {
+  const { ask, spawned, pool } = await setup(t, { mode: 'unsigned' });
+  await assert.rejects(ask([user('Hello')]), (error) => error.message === 'AGY_AUTH_REQUIRED' && error.retry === false);
+  assert.equal(spawned.length, 1);
+  assert.equal(pool.size, 0);
+});
+
 test('a session that dies is replaced once; the error is final if the fresh session also fails', async (t) => {
   const { ask, spawned, pool } = await setup(t, { mode: 'crash-after-first' });
   const first = await ask([user('Read the file')]);

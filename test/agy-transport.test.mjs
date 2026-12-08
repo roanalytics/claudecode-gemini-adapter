@@ -119,6 +119,17 @@ test('a model the account does not offer is reported once with its own code', as
   assert.throws(() => decodeTurn([init, withResult({ status: 'ERROR', error: 'synthetic failure' })], { model }), { message: 'AGY_INVALID_RESULT' });
 });
 
+test('an Antigravity CLI that is not signed in is reported once as AGY_AUTH_REQUIRED', async () => {
+  const unsigned = { event: 'result', result: { conversation_id: '', status: 'ERROR', response: '', error: 'authentication failed or timed out', num_turns: 0 } };
+  const final = (error) => error.message === 'AGY_AUTH_REQUIRED' && error.retry === false;
+  assert.throws(() => decodeTurn([unsigned], { model }), final);
+  const failing = createAgyTransport({ model, invoke: async () => {
+    throw Object.assign(Error('AGY_PROCESS_FAILED'), { stderrTail: '', resultError: unsigned.result.error });
+  } });
+  await assert.rejects(failing(request), final);
+  assert.throws(() => decodeTurn([{ event: 'result', result: { ...unsigned.result, error: 'RESOURCE_EXHAUSTED' } }], { model }), { message: 'AGY_QUOTA' });
+});
+
 test('stateless requests above the safe event size fail explicitly instead of being truncated', async () => {
   let invoked = false;
   const infer = createAgyTransport({ model, invoke: async () => { invoked = true; return ndjson(init, success); } });
